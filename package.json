@@ -1,0 +1,32 @@
+{
+  "name": "go-to-mars-wizard-vue",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "tokens:sync": "node scripts/sync-tokens.mjs"
+  },
+  "dependencies": {
+    "@vee-validate/zod": "^4.15.1",
+    "lucide-vue-next": "^1.0.0",
+    "nuxt": "^4.4.4",
+    "radix-vue": "^1.9.17",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.33",
+    "vue-router": "^5.0.6",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "sass": "^1.99.0",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^6.0.3"
+  }
+}
