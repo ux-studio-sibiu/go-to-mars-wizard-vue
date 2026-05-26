@@ -24,6 +24,36 @@ npm run preview
 npm run tokens:sync   # regenerate SCSS tokens from shadcn.preview.css
 ```
 
+## Design system (`custom-design-system`)
+
+Visual tokens — colors, radii, theme classes (`.dark`, `.theme-mars`, …) — are not defined in this repo. They live in a separate package, [`custom-design-system`](https://github.com/ux-studio-sibiu/uds), consumed here as a regular npm dependency. The repo also ships a checked-in working copy of that package under [`uds/`](uds/) so you can iterate on tokens without leaving the workspace (think monorepo-lite: two independent repos, one folder).
+
+Two consumption modes are wired as scripts:
+
+| Script | Source of `custom-design-system` | Use when |
+| --- | --- | --- |
+| `npm run uds:git` | `github:ux-studio-sibiu/uds#main` (remote) | You want the published `main` branch. Run after pushing changes from the `uds/` workspace to GitHub. |
+| `npm run uds:local` | `file:./uds` (linked folder) | You're actively editing tokens in [`uds/`](uds/) and want HMR to pick them up. |
+
+Each script flips the `dependencies.custom-design-system` entry in `package.json`, reinstalls, and restarts the dev server. They are mutually exclusive — running one undoes the other.
+
+Supporting scripts:
+
+- `npm run uds:kill` — frees port 3000 (kills any running Nuxt dev server). Runs automatically before `uds:git`.
+- `npm run uds:clean` — wipes `node_modules/custom-design-system`, `.nuxt`, and Vite caches. Also runs automatically before `uds:git` so stale compiled CSS doesn't linger.
+
+### Typical workflow
+
+1. Edit tokens in [`uds/src/css/tokens.css`](uds/src/css/tokens.css).
+2. `npm run uds:local` — verify changes locally with HMR.
+3. Commit + push from inside `uds/` to the [`uds`](https://github.com/ux-studio-sibiu/uds) repo.
+4. `npm run uds:git` — pull the published version back in to confirm the consumer sees the same result.
+
+### Notes
+
+- `uds:git` uses `npm install custom-design-system@github:...` (not `npm update`), which forces npm to re-resolve `main` and bypass the cached commit SHA in `package-lock.json`.
+- Do **not** edit files inside `node_modules/custom-design-system/` — they're overwritten on every install. Edit in [`uds/`](uds/) instead.
+
 ## Routes
 
 - `/mars` — the only page. The root path redirects there (see `nuxt.config.ts` routing if you add one).

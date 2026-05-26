@@ -7,11 +7,15 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "uds:local": "npm pkg set dependencies.custom-design-system=\"file:./uds\" && npm install && npm run dev",
+    "uds:kill": "npx --yes kill-port 3000",
+    "uds:clean": "node -e \"['node_modules/custom-design-system','node_modules/.cache','node_modules/.vite','.nuxt'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\"",
+    "uds:git": "npm run uds:kill && npm run uds:clean && npm install custom-design-system@github:ux-studio-sibiu/uds#main && npm run dev"
   },
   "dependencies": {
     "@vee-validate/zod": "^4.15.1",
-    "custom-design-system": "file:.yalc/custom-design-system",
+    "custom-design-system": "github:ux-studio-sibiu/uds#main",
     "lucide-vue-next": "^1.0.0",
     "nuxt": "^4.4.4",
     "radix-vue": "^1.9.17",

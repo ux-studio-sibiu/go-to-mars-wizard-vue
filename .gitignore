@@ -13,6 +13,9 @@ node_modules
 .yalc
 yalc.lock
 
+# Nested uds clone for parallel dev (toggle with `npm run uds:local`)
+/uds
+
 # Logs
 logs
 *.log

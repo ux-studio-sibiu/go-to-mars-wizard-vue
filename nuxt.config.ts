@@ -12,18 +12,11 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@nuxtjs/tailwindcss'],
-  css: [
-    'custom-design-system/src/css/tokens.css',
-    'custom-design-system/src/scss/global.scss',
+  components: [
+    { path: '~/components', extensions: ['.vue'] },
   ],
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: '@use "custom-design-system/src/scss/variables" as *;',
-          loadPaths: ['node_modules'],
-        },
-      },
-    },
-  },
+  css: [
+    'custom-design-system/tokens.css',
+    'custom-design-system/scss/global.scss',
+  ],
 })

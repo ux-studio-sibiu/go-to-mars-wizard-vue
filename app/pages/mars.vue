@@ -23,14 +23,13 @@ const open = ref(false)
 
 const route = useRoute()
 const router = useRouter()
-const THEMES = [{ value: '', label: 'Default (light)' }, { value: 'dark', label: 'Dark' }, { value: 'mars', label: 'Mars (rust)' }] as const
-type StyleParam = '' | 'dark' | 'mars'
-const CLASS_MAP: Record<StyleParam, string> = { '': '', 'dark': 'dark', 'mars': 'theme-mars' }
+type StyleParam = '' | 'dark' | 'mars' | 'winamp'
+const CLASS_MAP: Record<StyleParam, string> = { '': '', 'dark': 'dark', 'mars': 'theme-mars', 'winamp': 'theme-winamp' }
 
 const styleParam = computed<StyleParam>({
   get() {
     const s = route.query.style
-    if (s === 'dark' || s === 'mars') return s
+    if (s === 'dark' || s === 'mars' || s === 'winamp') return s
     return ''
   },
   set(value: StyleParam) {
@@ -56,13 +55,16 @@ onBeforeUnmount(() => {
 <template>
   <main class="mars-page flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6">
     <h1 class="mars-page-title text-center font-bold tracking-tight">Mars Relocation Program — 2026</h1>
-    <p class="mars-page-subtitle max-w-md text-center text-muted-foreground">Apply for a one-way ticket to humanity's red and dusty future. Applications close when Earth does.</p>
+    <p class="mars-page-subtitle max-w-md text-center">Apply for a one-way ticket to humanity's red and dusty future. Applications close when Earth does.</p>
 
     <div class="flex flex-wrap items-center justify-center gap-3">
       <label class="flex items-center gap-2 text-sm">
-        <span class="text-muted-foreground">Theme</span>
+        <span>Theme</span>
         <Select v-model="styleParam" class="w-44">
-          <option v-for="t in THEMES" :key="t.value" :value="t.value">{{ t.label }}</option>
+          <option value="">Default (light)</option>
+          <option value="dark">Dark</option>
+          <option value="mars">Mars (rust)</option>
+          <option value="winamp">Good ol' Winamp</option>
         </Select>
       </label>
       <Button variant="btn-primary" size="lg" @click="open = true">Begin application</Button>
@@ -71,7 +73,7 @@ onBeforeUnmount(() => {
     <WizardDialog v-model:open="open" :steps="marsSteps" :step-registry="marsStepRegistry" fallback-title="Mars Relocation Application">
       <template #review="{ wizard: w }">
         <h3 class="text-lg font-semibold">Ready for launch?</h3>
-        <p class="mt-2 text-sm text-muted-foreground">All required steps completed. There is no return flight.</p>
+        <p class="mt-2 text-sm">All required steps completed. There is no return flight.</p>
         <div class="mt-4 flex gap-2">
           <Button variant="btn-default" :disabled="w.isSubmitting.value" @click="w.back">Back</Button>
           <Button variant="btn-primary" :disabled="w.isSubmitting.value" @click="w.finalize">Launch</Button>
@@ -80,7 +82,7 @@ onBeforeUnmount(() => {
 
       <template #done="{ payload }">
         <h3 class="text-lg font-semibold">Application transmitted to Mars Control.</h3>
-        <p class="mt-2 text-sm text-muted-foreground">Keep this confirmation for your records. There is no return flight.</p>
+        <p class="mt-2 text-sm">Keep this confirmation for your records. There is no return flight.</p>
         <pre class="mt-4 overflow-auto rounded bg-muted p-3 text-xs">{{ JSON.stringify(payload, null, 2) }}</pre>
       </template>
     </WizardDialog>
