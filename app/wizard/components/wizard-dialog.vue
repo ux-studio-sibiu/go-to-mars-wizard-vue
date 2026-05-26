@@ -58,41 +58,34 @@ function stepState(id: string): StepperItemState {
             </ol>
           </aside>
 
-          <div class="wizard-dialog-main min-h-0 min-w-0 flex-1 overflow-y-auto p-6">
-            <header v-if="wizard.currentStep.value?.description" class="mb-4">
-              <p class="text-sm text-muted-foreground">{{ wizard.currentStep.value.description }}</p>
-            </header>
-
-            <div v-if="wizard.isComplete.value && wizard.finalPayload.value" class="rounded-lg border bg-card p-6">
-              <slot name="done" :payload="wizard.finalPayload.value" :wizard="wizard" />
+          <div class="wizard-dialog-main flex min-w-0 flex-1 flex-col">
+            <div v-if="wizard.isComplete.value && wizard.finalPayload.value" class="min-h-0 flex-1 overflow-y-auto p-6">
+              <div class="rounded-lg border bg-card p-6">
+                <slot name="done" :payload="wizard.finalPayload.value" :wizard="wizard" />
+              </div>
             </div>
 
-            <div v-else-if="wizard.isComplete.value" class="rounded-lg border bg-card p-6">
-              <slot name="review" :wizard="wizard" />
+            <div v-else-if="wizard.isComplete.value" class="min-h-0 flex-1 overflow-y-auto p-6">
+              <div class="rounded-lg border bg-card p-6">
+                <slot name="review" :wizard="wizard" />
+              </div>
             </div>
 
-            <div v-else-if="StepComponent" :key="wizard.currentStep.value?.id">
-              <Suspense>
+            <template v-else-if="StepComponent">
+              <Suspense :key="wizard.currentStep.value?.id">
                 <template #default>
                   <component :is="StepComponent" :initial-values="wizard.currentStepValues.value" :server-errors="wizard.errors.value" :is-submitting="wizard.isSubmitting.value" @submit="wizard.submitCurrentStep" @back="wizard.back" />
                 </template>
                 <template #fallback>
-                  <div class="text-sm text-muted-foreground">Preparing your application…</div>
+                  <div class="min-h-0 flex-1 overflow-y-auto p-6 text-sm text-muted-foreground">Preparing your application…</div>
                 </template>
               </Suspense>
-            </div>
+            </template>
 
-            <div v-else class="text-sm text-muted-foreground">Preparing your application…</div>
+            <div v-else class="min-h-0 flex-1 overflow-y-auto p-6 text-sm text-muted-foreground">Preparing your application…</div>
           </div>
         </div>
-
-        <!-- Footer portal: steps teleport their buttons here, spanning full dialog width -->
-        <div id="wizard-footer-portal" class="wizard-dialog-footer shrink-0 border-t" />
       </section>
     </DialogContent>
   </DialogRoot>
 </template>
-
-<style scoped lang="scss" src="./wizard-dialog.scss"></style>
-<style scoped lang="scss" src="./wizard-dialog.theme-mars.scss"></style>
-<style scoped lang="scss" src="./wizard-dialog.theme-dark.scss"></style>

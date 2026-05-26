@@ -35,51 +35,52 @@ const onSubmit = form.handleSubmit((values) => emit('submit', values))
 </script>
 
 <template>
-  <form id="wizard-step-form" class="space-y-6" novalidate @submit="onSubmit">
-    <Field name="bloodType" :error="form.errors.value.bloodType">
-      <FieldLabel>Blood type</FieldLabel>
-      <Select v-model="bloodType" v-bind="bloodAttrs">
-        <option value="" disabled>Select…</option>
-        <option v-for="t in TYPES" :key="t" :value="t">{{ t }}</option>
-      </Select>
-      <FieldError />
-    </Field>
+  <div class="min-h-0 flex-1 overflow-y-auto p-6">
+    <p class="mb-4 text-sm text-muted-foreground">Universal-donor verification and seat assignment.</p>
+    <form id="wizard-step-form" class="space-y-6" novalidate @submit="onSubmit">
+      <Field name="bloodType" :error="form.errors.value.bloodType">
+        <FieldLabel>Blood type</FieldLabel>
+        <Select v-model="bloodType" v-bind="bloodAttrs">
+          <option value="" disabled>Select…</option>
+          <option v-for="t in TYPES" :key="t" :value="t">{{ t }}</option>
+        </Select>
+        <FieldError />
+      </Field>
 
-    <Field name="seat" :error="form.errors.value.seat">
-      <FieldLabel>Choose your seat</FieldLabel>
-      <p class="text-xs text-muted-foreground">
-        {{ seat ? `Selected seat: ${seat}` : 'Tap a seat on the cabin map.' }}
-      </p>
+      <Field name="seat" :error="form.errors.value.seat">
+        <FieldLabel>Choose your seat</FieldLabel>
+        <p class="text-xs text-muted-foreground">
+          {{ seat ? `Selected seat: ${seat}` : 'Tap a seat on the cabin map.' }}
+        </p>
 
-      <div class="rounded-lg border bg-muted/30 p-2">
-        <svg viewBox="0 0 1077 458" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Cabin seat map" class="cabin-svg block h-auto w-full" xmlns="http://www.w3.org/2000/svg">
-          <!-- Ship outline -->
-          <path d="M595 456H585L2 292V288.5H92.5V277.5H187V179H92.5V169.5H2V165L585 2H595L727.5 134.5V160H804.5V185L1059 190L1074.5 208V250L1059 266.5L804.5 272.5V298.5H721L727.5 322L595 456Z" class="cabin-hull" stroke-width="4" />
-          <!-- Cabin areas -->
-          <path d="M203.5 179V277.5H227V263.5H246.5V305H539V283H553.5V175.5H539V154.5H246.5V193.5H227V179H203.5Z" class="cabin-area" stroke-width="4" />
-          <path d="M652 263.5H541V196H586H605L616 203V225H625.5V203L633 196H652V184H679.5V196H771.5V263.5H679.5V277.5H652V263.5Z" class="cabin-area" stroke-width="3" />
-          <!-- Walkway -->
-          <path opacity="0.34" d="M553.5 263.5H231.5V193.5H553.5V263.5Z" stroke="currentColor" stroke-width="2" fill="none" />
+        <div class="rounded-lg border bg-muted/30 p-2">
+          <svg viewBox="0 0 1077 458" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Cabin seat map" class="cabin-svg block h-auto w-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ship outline -->
+            <path d="M595 456H585L2 292V288.5H92.5V277.5H187V179H92.5V169.5H2V165L585 2H595L727.5 134.5V160H804.5V185L1059 190L1074.5 208V250L1059 266.5L804.5 272.5V298.5H721L727.5 322L595 456Z" class="cabin-hull" stroke-width="4" />
+            <!-- Cabin areas -->
+            <path d="M203.5 179V277.5H227V263.5H246.5V305H539V283H553.5V175.5H539V154.5H246.5V193.5H227V179H203.5Z" class="cabin-area" stroke-width="4" />
+            <path d="M652 263.5H541V196H586H605L616 203V225H625.5V203L633 196H652V184H679.5V196H771.5V263.5H679.5V277.5H652V263.5Z" class="cabin-area" stroke-width="3" />
+            <!-- Walkway -->
+            <path opacity="0.34" d="M553.5 263.5H231.5V193.5H553.5V263.5Z" stroke="currentColor" stroke-width="2" fill="none" />
 
-          <!-- Seats -->
-          <g class="seats">
-            <rect v-for="s in SEATS" :key="s.id" :x="s.x" :y="s.y" width="19" height="22" stroke-width="3" stroke-linejoin="bevel" class="seat" :class="{ 'is-selected': seat === s.id }" role="checkbox" tabindex="0" :aria-checked="seat === s.id" :aria-label="`Seat ${s.id}`" @click="pickSeat(s.id)" @keydown="onSeatKey($event, s.id)">
-              <title>Seat {{ s.id }}</title>
-            </rect>
-          </g>
-        </svg>
-      </div>
+            <!-- Seats -->
+            <g class="seats">
+              <rect v-for="s in SEATS" :key="s.id" :x="s.x" :y="s.y" width="19" height="22" stroke-width="3" stroke-linejoin="bevel" class="seat" :class="{ 'is-selected': seat === s.id }" role="checkbox" tabindex="0" :aria-checked="seat === s.id" :aria-label="`Seat ${s.id}`" @click="pickSeat(s.id)" @keydown="onSeatKey($event, s.id)">
+                <title>Seat {{ s.id }}</title>
+              </rect>
+            </g>
+          </svg>
+        </div>
 
-      <input type="hidden" v-bind="seatAttrs" :value="seat ?? ''" />
-      <FieldError />
-    </Field>
-  </form>
-  <Teleport to="#wizard-footer-portal" defer>
-    <div class="flex gap-2 px-6 py-4">
-      <Button variant="btn-default" @click="$emit('back')">Back</Button>
-      <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
-    </div>
-  </Teleport>
+        <input type="hidden" v-bind="seatAttrs" :value="seat ?? ''" />
+        <FieldError />
+      </Field>
+    </form>
+  </div>
+  <div class="wizard-dialog-step-footer shrink-0 border-t flex justify-end gap-2 px-6 py-4">
+    <Button variant="btn-default" @click="$emit('back')">Back</Button>
+    <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
+  </div>
 </template>
 
 <style scoped lang="scss">

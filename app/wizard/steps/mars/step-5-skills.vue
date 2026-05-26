@@ -30,22 +30,23 @@ const onSubmit = form.handleSubmit((values) => emit('submit', values))
 </script>
 
 <template>
-  <form id="wizard-step-form" class="space-y-3" novalidate @submit="onSubmit">
-    <Field name="skills" :error="form.errors.value.skills">
-      <FieldHint>Pick at least three. The Council prefers oddly specific competencies.</FieldHint>
-      <div class="grid grid-cols-2 gap-2">
-        <label v-for="skill in ALLOWED_SKILLS_LIST" :key="skill" class="flex items-center gap-2 rounded border px-3 py-2">
-          <Checkbox :model-value="selected.includes(skill)" @update:model-value="toggle(skill)" />
-          <span class="text-sm">{{ skill }}</span>
-        </label>
-      </div>
-      <FieldError />
-    </Field>
-  </form>
-  <Teleport to="#wizard-footer-portal" defer>
-    <div class="flex gap-2 px-6 py-4">
-      <Button variant="btn-default" @click="$emit('back')">Back</Button>
-      <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
-    </div>
-  </Teleport>
+  <div class="min-h-0 flex-1 overflow-y-auto p-6">
+    <p class="mb-4 text-sm text-muted-foreground">Select your contributions to the colony.</p>
+    <form id="wizard-step-form" class="space-y-3" novalidate @submit="onSubmit">
+      <Field name="skills" :error="form.errors.value.skills">
+        <FieldHint>Pick at least three. The Council prefers oddly specific competencies.</FieldHint>
+        <div class="grid grid-cols-2 gap-2">
+          <label v-for="skill in ALLOWED_SKILLS_LIST" :key="skill" class="flex items-center gap-2 rounded border px-3 py-2">
+            <Checkbox :model-value="selected.includes(skill)" @update:model-value="toggle(skill)" />
+            <span class="text-sm">{{ skill }}</span>
+          </label>
+        </div>
+        <FieldError />
+      </Field>
+    </form>
+  </div>
+  <div class="wizard-dialog-step-footer shrink-0 border-t flex justify-end gap-2 px-6 py-4">
+    <Button variant="btn-default" @click="$emit('back')">Back</Button>
+    <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
+  </div>
 </template>

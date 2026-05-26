@@ -210,31 +210,40 @@ Inside, use `useStepForm(schema, () => props.initialValues, () => props.serverEr
 
 The form's root element must use `id="wizard-step-form"`.
 
-### Step footer
+### Step layout (scroll region + footer)
 
-Each step owns its own footer — inlined directly in the template, not abstracted into a shared component. Steps Teleport their buttons into `#wizard-footer-portal`, a `<div>` that `WizardDialog` renders below the content row. This keeps each step self-contained and trivially customizable while guaranteeing the footer:
+Each step renders two sibling root nodes — its own scrollable content region and its own action-bar footer — directly in its template. `WizardDialog` lays out `wizard-dialog-main` as a `flex flex-col` so the step's `flex-1 overflow-y-auto` scroll region fills the space and the `shrink-0 border-t` footer pins to the bottom. No Teleport / portal is involved; each step is fully self-contained.
 
-- spans the full dialog width (including the sidebar), because the portal sits outside the sidebar+main row
-- never scrolls with the form content, because the portal is a `shrink-0` sibling of the scrollable row
+The step's first paragraph (`text-sm text-muted-foreground`) carries the step description inline, replacing the dialog-level description header used previously.
 
 ```vue
 <!-- step N (has Back) -->
-<Teleport to="#wizard-footer-portal" defer>
-  <div class="flex gap-2 px-6 py-4">
+<template>
+  <div class="min-h-0 flex-1 overflow-y-auto p-6">
+    <p class="mb-4 text-sm text-muted-foreground">…step description copy…</p>
+    <form id="wizard-step-form" novalidate @submit="onSubmit">…</form>
+  </div>
+  <div class="wizard-dialog-step-footer shrink-0 border-t flex justify-end gap-2 px-6 py-4">
     <Button variant="btn-default" @click="$emit('back')">Back</Button>
     <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
   </div>
-</Teleport>
+</template>
 
 <!-- step 1 (no Back) -->
-<Teleport to="#wizard-footer-portal" defer>
-  <div class="flex gap-2 px-6 py-4">
+<template>
+  <div class="min-h-0 flex-1 overflow-y-auto p-6">
+    <p class="mb-4 text-sm text-muted-foreground">…step 1 description copy…</p>
+    <form id="wizard-step-form" novalidate @submit="onSubmit">…</form>
+  </div>
+  <div class="wizard-dialog-step-footer shrink-0 border-t flex justify-end gap-2 px-6 py-4">
     <Button variant="btn-primary" form="wizard-step-form" type="submit">Next</Button>
   </div>
-</Teleport>
+</template>
 ```
 
-`defer` (Vue 3.5+) ensures the Teleport waits until the portal div is in the DOM before mounting — both are inside the same `v-if="open"` block, so without `defer` there would be a same-tick race.
+The `.wizard-dialog-step-footer` class lives in the design system (`custom-design-system/scss/wizard-dialog.scss`) and tints the top border with `hsl(var(--divider))` so it stays consistent across themes; layout (`flex`, `gap`, etc.) stays as Tailwind utilities on the template.
+
+Trade-off versus the previous portal: the footer no longer spans the sidebar — it sits inside `wizard-dialog-main` only. In exchange, we ditch the same-tick `<Teleport defer>` dance and steps work without depending on a mounting order with the dialog shell.
 
 > **Convention**: don't extract the footer into a shared component unless two or more steps genuinely share a non-trivial piece of logic — copy-paste is cheaper than the wrong abstraction.
 

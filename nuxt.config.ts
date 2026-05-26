@@ -18,5 +18,9 @@ export default defineNuxtConfig({
   css: [
     'custom-design-system/tokens.css',
     'custom-design-system/scss/global.scss',
+    'custom-design-system/scss/wizard-dialog.scss',
+    'custom-design-system/scss/wizard-dialog.theme-dark.scss',
+    'custom-design-system/scss/wizard-dialog.theme-mars.scss',
+    'custom-design-system/scss/wizard-dialog.theme-winamp.scss',
   ],
 })

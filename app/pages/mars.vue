@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { marsSteps } from '~~/shared/wizard/steps/mars'
@@ -20,6 +20,35 @@ useHead({
 })
 
 const open = ref(false)
+
+// Pick a random Mars background once per page load. Filenames inlined because
+// extensions are mixed (mars-6 and mars-8 are PNGs).
+const BACKGROUNDS = [
+  '/backgrounds/mars-1.jpg',
+  '/backgrounds/mars-2.jpg',
+  '/backgrounds/mars-3.jpg',
+  '/backgrounds/mars-4.jpg',
+  '/backgrounds/mars-5.jpg',
+  '/backgrounds/mars-6.png',
+  '/backgrounds/mars-7.jpg',
+  '/backgrounds/mars-8.png',
+  '/backgrounds/mars-9.jpg',
+]
+const bgIndex = ref(Math.floor(Math.random() * BACKGROUNDS.length))
+const bgSrc = computed(() => BACKGROUNDS[bgIndex.value])
+
+// Press Q / W to cycle through the backgrounds (previous / next, wrapping).
+function onKeydown(e: KeyboardEvent) {
+  // Ignore when typing into form controls so the wizard inputs aren't hijacked.
+  const target = e.target as HTMLElement | null
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+
+  const key = e.key.toLowerCase()
+  if (key === 'q') bgIndex.value = (bgIndex.value - 1 + BACKGROUNDS.length) % BACKGROUNDS.length
+  else if (key === 'w') bgIndex.value = (bgIndex.value + 1) % BACKGROUNDS.length
+}
+onMounted(() => { if (import.meta.client) window.addEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => { if (import.meta.client) window.removeEventListener('keydown', onKeydown) })
 
 const route = useRoute()
 const router = useRouter()
@@ -53,11 +82,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="mars-page flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6">
-    <h1 class="mars-page-title text-center font-bold tracking-tight">Mars Relocation Program — 2026</h1>
-    <p class="mars-page-subtitle max-w-md text-center">Apply for a one-way ticket to humanity's red and dusty future. Applications close when Earth does.</p>
+  <main class="mars-page relative isolate flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden bg-background p-6">
+    <img :src="bgSrc" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover">
+    <h1 class="mars-page-title relative z-10 text-center font-bold tracking-tight">Mars Relocation Program — 2026</h1>
+    <p class="mars-page-subtitle relative z-10 max-w-md text-center">Apply for a one-way ticket to humanity's red and dusty future. Applications close when Earth does.</p>
 
-    <div class="flex flex-wrap items-center justify-center gap-3">
+    <div class="relative z-10 flex flex-wrap items-center justify-center gap-3">
       <label class="flex items-center gap-2 text-sm">
         <span>Theme</span>
         <Select v-model="styleParam" class="w-44">

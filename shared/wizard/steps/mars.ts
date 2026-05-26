@@ -5,11 +5,63 @@ import type { WizardStepDef } from '../types'
  *  Step schemas (the source of truth for both client & server)
  * ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ *
+ *  Step 1 option enumerations
+ *  Surfaced as `value`/`label` pairs so the template can render dropdowns
+ *  without duplicating the corporate-admission copy in two places.
+ * ------------------------------------------------------------------ */
+
+export interface IdentityOption {
+  value: string
+  label: string
+}
+
+export const EARTH_JURISDICTIONS: readonly IdentityOption[] = [
+  { value: 'north-american-confederation', label: 'North American Confederation' },
+  { value: 'european-coalition', label: 'European Coalition (excl. former UK)' },
+  { value: 'asean-bloc', label: 'Greater ASEAN Bloc' },
+  { value: 'pan-african-union', label: 'Pan-African Union' },
+  { value: 'south-american-pact', label: 'South American Pact States' },
+  { value: 'pacific-islands-authority', label: 'Pacific Islands Authority' },
+  { value: 'antarctic-research-zone', label: 'Antarctic Research Zone' },
+  { value: 'stateless-at-sea', label: 'Stateless / At-Sea (waiver supplement required)' },
+] as const
+
+export const PRONOUN_OPTIONS: readonly IdentityOption[] = [
+  { value: 'she-her', label: 'she / her' },
+  { value: 'he-him', label: 'he / him' },
+  { value: 'they-them', label: 'they / them' },
+  { value: 'it-its', label: 'it / its (per Mars Linguistic Reform Act §3)' },
+  { value: 'crew-designation', label: 'Defer to assigned crew designation' },
+] as const
+
+export const DEPARTURE_WAVES: readonly IdentityOption[] = [
+  { value: 'first-wave-q1-2027', label: 'First Wave — Q1 2027 (premium tier)' },
+  { value: 'second-wave-q3-2027', label: 'Second Wave — Q3 2027' },
+  { value: 'cargo-manifest', label: 'Cargo Manifest — return flight unscheduled' },
+  { value: 'cryogenic-reserve', label: 'Cryogenic Reserve Pool — assignment at Council discretion' },
+] as const
+
+export const ESTATE_DISPOSITIONS: readonly IdentityOption[] = [
+  { value: 'kin-inheritance', label: 'Inherited by next of kin' },
+  { value: 'liquidated-for-credit', label: 'Liquidated for mission credit (recommended)' },
+  { value: 'forfeit-to-council', label: 'Forfeited to the Interplanetary Council' },
+  { value: 'earth-heritage-trust', label: 'Donated to the Earth Heritage Trust' },
+] as const
+
 export const identitySchema = z.object({
   // TEMP(dev): relaxed validation so we can skip to step 2 quickly. Restore the
   // strict rules below before merging.
   fullName: z.string().optional(),
   martianAlias: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  earthJurisdiction: z.string().optional(),
+  pronounsPostCryosleep: z.string().optional(),
+  emergencyContact: z.string().optional(),
+  departureWave: z.string().optional(),
+  estateDisposition: z.string().optional(),
+  waivesEarthClaims: z.boolean().optional(),
+  consentsToTissueHarvest: z.boolean().optional(),
   // fullName: z
   //   .string()
   //   .min(2, 'Earth name must be at least 2 characters')
@@ -18,6 +70,34 @@ export const identitySchema = z.object({
   //   .string()
   //   .min(3, 'A proper Martian alias is at least 3 characters')
   //   .regex(/^[A-Z]/, 'Martian aliases must begin with a capital letter (regulation 7.3.2)'),
+  // dateOfBirth: z
+  //   .string()
+  //   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date of birth must be a real Earth date'),
+  // earthJurisdiction: z.enum(
+  //   EARTH_JURISDICTIONS.map((o) => o.value) as [string, ...string[]],
+  //   { errorMap: () => ({ message: 'Pick the jurisdiction stamped on your ID' }) },
+  // ),
+  // pronounsPostCryosleep: z.enum(
+  //   PRONOUN_OPTIONS.map((o) => o.value) as [string, ...string[]],
+  //   { errorMap: () => ({ message: 'Required — pronouns drive cabin assignments' }) },
+  // ),
+  // emergencyContact: z
+  //   .string()
+  //   .min(2, 'Provide a person to notify — telegrams will not be returned'),
+  // departureWave: z.enum(
+  //   DEPARTURE_WAVES.map((o) => o.value) as [string, ...string[]],
+  //   { errorMap: () => ({ message: 'Select a manifest — un-assigned applicants forfeit boarding priority' }) },
+  // ),
+  // estateDisposition: z.enum(
+  //   ESTATE_DISPOSITIONS.map((o) => o.value) as [string, ...string[]],
+  //   { errorMap: () => ({ message: 'Earth-side assets cannot remain in legal limbo' }) },
+  // ),
+  // waivesEarthClaims: z.literal(true, {
+  //   errorMap: () => ({ message: 'Boarding requires forfeiture of Earth-side property and citizenship' }),
+  // }),
+  // consentsToTissueHarvest: z.literal(true, {
+  //   errorMap: () => ({ message: 'Biological recovery clause is non-negotiable under Schedule 9' }),
+  // }),
 })
 
 export interface SeatDef {

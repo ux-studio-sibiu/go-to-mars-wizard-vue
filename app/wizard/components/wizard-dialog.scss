@@ -1,72 +1,17 @@
 /*
- * WizardDialog base styles.
+ * WizardDialog — local override slot.
  *
- * Layout (flex, gap, sizing) stays as Tailwind utilities in the template.
- * This file owns *visual identity*: colors, borders, focus rings, icon sizes.
+ * Base styles and theme variants now live in the design system:
+ *   custom-design-system/scss/wizard-dialog.scss
+ *   custom-design-system/scss/wizard-dialog.theme-{dark,mars,winamp}.scss
  *
- * Token contract: read CSS vars from `app/assets/css/shadcn.css` (--surface-default,
- * --ring, --text-color-muted, etc.) so base styles already adapt to .dark.
+ * They are loaded globally via nuxt.config.ts's `css` array. Use this file
+ * only to override or extend those rules for *this app only*. Because the
+ * parent <style> block is `scoped`, anything written here applies only to
+ * elements rendered by wizard-dialog.vue.
  *
- * Theme-specific deviations live in sibling files:
- *   wizard-dialog.theme-mars.scss
- *   wizard-dialog.theme-<name>.scss   (add when needed)
+ * To reach class selectors on the rendered DOM (which Vue stamps with a data
+ * attribute), use `:deep()` or `:global()` where appropriate, e.g.
  *
- * Class naming: flat `wizard-dialog-<part>` (no BEM `&__` nesting) so every
- * class is greppable across the project.
+ *   :deep(.wizard-dialog-close) { opacity: 1; }
  */
-
-
-:global(.wizard-dialog) {
-  min-height: 80vh;
-}
-
-.wizard-dialog-header {
-  border-bottom-color: hsl(var(--divider));
-}
-
-.wizard-dialog-footer {
-  border-top-color: hsl(var(--divider));
-}
-
-.wizard-dialog-sidebar {
-  width: 20rem;
-  border-right-color: hsl(var(--divider));
-}
-
-
-
-
-
-.wizard-dialog-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.025em;
-}
-
-.wizard-dialog-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: calc(var(--radius) - 0.375rem);
-  color: hsl(var(--text-color-muted));
-  opacity: 0.7;
-  transition: opacity 0.2s;
-
-  &:hover { opacity: 1; }
-
-  &:focus {
-    outline: none;
-    box-shadow:
-      0 0 0 2px hsl(var(--surface-default)),
-      0 0 0 4px hsl(var(--ring));
-  }
-
-  // Lucide renders as <svg>; scoped style needs :deep to reach it.
-  :deep(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
-}
-
-
