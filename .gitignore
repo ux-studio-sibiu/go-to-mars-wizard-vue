@@ -9,6 +9,10 @@ dist
 # Node dependencies
 node_modules
 
+# yalc — local linked packages (use `yalc add` to relink)
+.yalc
+yalc.lock
+
 # Logs
 logs
 *.log

@@ -12,12 +12,16 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@nuxtjs/tailwindcss'],
-  css: ['~/assets/css/shadcn.css', '~/assets/scss/global.scss'],
+  css: [
+    'custom-design-system/src/css/tokens.css',
+    'custom-design-system/src/scss/global.scss',
+  ],
   vite: {
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: '@use "~/assets/scss/_variables" as *;',
+          additionalData: '@use "custom-design-system/src/scss/variables" as *;',
+          loadPaths: ['node_modules'],
         },
       },
     },
